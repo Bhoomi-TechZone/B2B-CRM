@@ -1,6 +1,6 @@
-# CRM for Loan Using Meta Leads
+# Multi-Tenant CRM
 
-A comprehensive Customer Relationship Management (CRM) system built with React (Vite) and Node.js for managing loan leads from Meta Ads and other advertising platforms.
+A comprehensive Customer Relationship Management (CRM) system built with React (Vite) and Node.js for managing business leads from Meta Ads and other advertising platforms.
 
 ## 🚀 Features
 

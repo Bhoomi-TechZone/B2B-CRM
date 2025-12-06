@@ -3,7 +3,7 @@ from typing import Optional, List
 
 from pydantic import BaseModel, EmailStr, Field, validator
 
-from ..Utility.validator import (
+from Utility.validator import (
     validate_username,
     validate_full_name,
     validate_phone,

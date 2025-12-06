@@ -2,25 +2,72 @@
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
+import hashlib
+import secrets
 
 from bson import ObjectId
 from jose import jwt
-from passlib.context import CryptContext
 
 from config import settings
 from Database.database import users_collection, roles_collection, role_permissions_collection
 from Schemas.auth_schema import UserCreate
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Use a simple but secure password hashing approach
+class SimplePasswordHasher:
+    @staticmethod
+    def hash_password(password: str) -> str:
+        """Hash a password using PBKDF2 with SHA256"""
+        # Generate a random salt
+        salt = secrets.token_hex(16)
+        # Hash the password with the salt
+        pwdhash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt.encode('utf-8'), 100000)
+        # Return salt and hash combined
+        return f"{salt}${pwdhash.hex()}"
+    
+    @staticmethod
+    def verify_password(password: str, stored_hash: str) -> bool:
+        """Verify a password against its hash"""
+        try:
+            salt, stored_pwdhash = stored_hash.split('$')
+            pwdhash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt.encode('utf-8'), 100000)
+            return pwdhash.hex() == stored_pwdhash
+        except:
+            return False
+
+pwd_hasher = SimplePasswordHasher()
+
+# =================== Role ID Generation ===================
+async def generate_role_id() -> str:
+    """Generate custom role ID in format RO-XXX"""
+    # Get the count of existing roles
+    count = await roles_collection.count_documents({})
+    # Generate next number with zero padding
+    next_number = count + 1
+    return f"RO-{next_number:03d}"
+
+async def create_role(name: str, description: str, company_id: Optional[str] = None) -> dict:
+    """Create a new role with custom role ID"""
+    role_id = await generate_role_id()
+    
+    role_data = {
+        "role_id": role_id,
+        "name": name,
+        "description": description,
+        "company_id": company_id,
+        "created_at": datetime.utcnow(),
+        "updated_at": datetime.utcnow()
+    }
+    result = await roles_collection.insert_one(role_data)
+    return await roles_collection.find_one({"_id": result.inserted_id})
 
 # =================== Password Hashing ===================
 def hash_password(password: str) -> str:
-    """Hash a plain-text password using bcrypt."""
-    return pwd_context.hash(password)
+    """Hash a plain-text password using PBKDF2."""
+    return pwd_hasher.hash_password(password)
 
 def verify_password(plain: str, hashed: str) -> bool:
     """Verify a plain-text password against a hashed password."""
-    return pwd_context.verify(plain, hashed)
+    return pwd_hasher.verify_password(plain, hashed)
 
 # =================== JWT Helpers ===================
 def create_access_token(data: Dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:
@@ -52,7 +99,12 @@ async def get_or_create_super_admin_role() -> dict:
     role = await roles_collection.find_one({"name": "Super Admin", "company_id": None})
     if role:
         return role
+    
+    # Generate custom role ID
+    role_id = await generate_role_id()
+    
     role_data = {
+        "role_id": role_id,
         "name": "Super Admin",
         "description": "Global admin with all permissions",
         "company_id": None,
@@ -79,7 +131,13 @@ async def get_user_by_id(user_id: str) -> Optional[dict]:
         return None
     user = await users_collection.find_one({"_id": oid})
     if user and user.get("role_id"):
-        role = await roles_collection.find_one({"_id": ObjectId(user["role_id"])})
+        # Try to find role by custom role_id first, then by ObjectId
+        role = await roles_collection.find_one({"role_id": user["role_id"]})
+        if not role:
+            try:
+                role = await roles_collection.find_one({"_id": ObjectId(user["role_id"])})
+            except:
+                pass
         if role:
             user["role_name"] = role.get("name")
     return user
@@ -97,7 +155,7 @@ async def create_user(user_in: UserCreate) -> dict:
     if not role_id and user_in.company_id is not None:
         default_role = await roles_collection.find_one({"name": "User", "company_id": user_in.company_id})
         if default_role:
-            role_id = str(default_role["_id"])
+            role_id = default_role.get("role_id", str(default_role["_id"]))
 
     user_doc = {
         "username": username,

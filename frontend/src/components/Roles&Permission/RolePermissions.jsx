@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getRolePermissions, updateRolePermissions } from '../services/api';
+import { getRolePermissions, updateRolePermissions } from '../../services/api';
 
 const RolePermissions = () => {
   const [roles, setRoles] = useState([]);

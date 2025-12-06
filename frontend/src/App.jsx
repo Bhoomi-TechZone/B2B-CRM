@@ -15,7 +15,7 @@ import RolePermissions from './components/Roles&Permission/RolePermissions';
 
 // Protected Route Component  
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem('access_token'); // Changed from 'token' to 'access_token'
   return token ? children : <Navigate to="/" />;
 };
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getRoles, createRole, deleteRole } from '../services/api';
+import { getRoles, createRole, deleteRole } from '../../services/api';
 
 const Roles = () => {
   const [roles, setRoles] = useState([]);

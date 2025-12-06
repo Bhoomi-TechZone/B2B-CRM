@@ -10,24 +10,24 @@ export const API_URL = `${API_CONFIG.BASE_URL}`;
 
 // ---------- Auth ----------
 export const AUTH_API = {
-  LOGIN: `${API_URL}/auth/login`,   
-  LOGOUT: `${API_URL}/auth/logout`,
-  ME: `${API_URL}/auth/me`,
+  LOGIN: `${API_URL}/api/auth/login`,   
+  LOGOUT: `${API_URL}/api/auth/logout`,
+  ME: `${API_URL}/api/auth/me`,
 };
 
 // ---------- Users ----------
 export const USER_API = {
-  USERS: `${API_URL}/auth/users`,
+  USERS: `${API_URL}/api/auth/users`,
 };
 
 // ---------- Roles ----------
 export const ROLE_API = {
-  ROLES: `${API_URL}/roles`,
+  ROLES: `${API_URL}/api/roles`,
 };
 
 // ---------- Stock / Inventory ----------
 export const STOCK_API = {
-  STOCK: `${API_URL}/stock`,
+  STOCK: `${API_URL}/api/stock`,
   ALERTS: `${API_URL}/stock/alerts`,
   LOGS: `${API_URL}/stock/logs`,
   PRODUCTS: `${API_URL}/stock/products`,

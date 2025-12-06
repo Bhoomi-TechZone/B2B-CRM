@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AUTH_API } from "../../config"; 
 
 export default function LoginForm({ onLogin, onShowRegister }) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ username: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
@@ -68,6 +70,7 @@ export default function LoginForm({ onLogin, onShowRegister }) {
             setSuccessModal(false);
             setWaitingForRedirect(false);
             setIsLoading(false);
+            navigate('/dashboard'); // Navigate to dashboard
             if (onLogin) onLogin(user);
           }, 1000);
           return;
@@ -83,6 +86,7 @@ export default function LoginForm({ onLogin, onShowRegister }) {
         setSuccessModal(false);
         setWaitingForRedirect(false);
         setIsLoading(false);
+        navigate('/dashboard'); // Navigate to dashboard
         if (onLogin) onLogin({ username: form.username });
       }, 1000);
     } catch (err) {
@@ -95,6 +99,7 @@ export default function LoginForm({ onLogin, onShowRegister }) {
     setSuccessModal(false);
     setWaitingForRedirect(false);
     setIsLoading(false);
+    navigate('/dashboard'); // Navigate to dashboard
     if (onLogin) onLogin({ username: form.username });
   };
 
